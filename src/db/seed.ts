@@ -1,30 +1,27 @@
-import { PrismaClient } from '@/db/generated/prisma';
-import bcrypt from 'bcrypt';
-
-const prisma = new PrismaClient();
+import { prisma } from './prisma';
 
 async function main() {
-  console.log('Starting database seed...');
+  console.log('🌱 Starting database seed...');
 
-  const hashedPassword = await bcrypt.hash('Demo@123', 10);
+  // Add your seed data here
+  // Example:
+  // const user = await prisma.user.create({
+  //   data: {
+  //     name: 'John Doe',
+  //     email: 'john@example.com',
+  //   },
+  // });
+  // console.log('Created user:', user);
 
-  const user = await prisma.user.upsert({
-    where: { email: 'demo@example.com' },
-    update: {},
-    create: {
-      email: 'demo@example.com',
-      password: hashedPassword,
-    },
-  });
-
-  console.log('Created demo user:', user.email);
+  console.log('✅ Database seeded successfully!');
 }
 
 main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
+  .then(async () => {
     await prisma.$disconnect();
+  })
+  .catch(async (e) => {
+    console.error('❌ Error seeding database:', e);
+    await prisma.$disconnect();
+    process.exit(1);
   });

@@ -1,39 +1,54 @@
-import { JWTUserData } from '@/types';
-import { verifyToken } from '@/utils/auth.utils';
+import { Request, Response, NextFunction } from 'express';
+import { auth, type Session } from '@/config/auth.config';
 import { UnauthorizedError } from '@/utils/errors.utils';
-import { NextFunction, Response, Request } from 'express';
 
+// Extend Express Request type to include session
 declare global {
   namespace Express {
     interface Request {
-      user?: JWTUserData;
+      session?: Session;
+      user?: Session['user'];
     }
   }
 }
 
-export const authenticate = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+/**
+ * Middleware to verify if a user is authenticated
+ * Adds session and user to the request object
+ */
+export const requireAuth = async (req: Request, res: Response, next: NextFunction) => {
   try {
-    // Get token from header
-    const authHeader = req.headers.authorization;
+    const session = await auth.api.getSession({ headers: req.headers });
 
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      throw new UnauthorizedError('No token provided. Please login to access this resource.');
+    if (!session) {
+      throw new UnauthorizedError('Authentication required');
     }
 
-    // Extract token
-    const token = authHeader.substring(7);
-
-    // Verify token
-    const decoded = verifyToken(token);
-
-    req.user = {
-      id: decoded.id,
-      email: decoded.email,
-    };
+    // Add session and user to request
+    req.session = session;
+    req.user = session.user;
 
     next();
   } catch (error) {
-    // Pass error to error handler middleware
-    next(error);
+    next(new UnauthorizedError('Invalid or expired session'));
   }
+};
+
+/**
+ * Optional auth middleware - doesn't throw error if not authenticated
+ * Just adds session/user to request if available
+ */
+export const optionalAuth = async (req: Request, _res: Response, next: NextFunction) => {
+  try {
+    const session = await auth.api.getSession({ headers: req.headers });
+
+    if (session) {
+      req.session = session;
+      req.user = session.user;
+    }
+  } catch (error) {
+    // Silently fail - this is optional auth
+  }
+
+  next();
 };

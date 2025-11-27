@@ -2,15 +2,15 @@ version: '3.8'
 
 services:
   postgres:
-    image: postgres:15-alpine
-    container_name: resume-ats-postgres
-    restart: unless-stopped
-    ports:
-      - '5432:5432'
+    image: postgres:16-alpine
+    container_name: express-auth-db
+    restart: always
     environment:
       POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: postgres123
-      POSTGRES_DB: resume_ats_db
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: express_auth_db
+    ports:
+      - '5432:5432'
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:

@@ -1,47 +1,53 @@
 {
-  "name": "server",
+  "name": "express-better-auth-prisma",
   "version": "1.0.0",
-  "description": "",
+  "description": "Express.js backend template with Better Auth and Prisma ORM",
   "main": "index.js",
   "type": "module",
-  "prisma": {
-    "seed": "tsx src/db/seed.ts"
-  },
   "scripts": {
-    "build": "tsc",
-    "start": "node dist/index.js",
+    "postinstall": "prisma generate",
+    "build": "tsc && tsc-alias",
+    "start": "npx tsx src/index.ts",
     "dev": "nodemon --exec tsx src/index.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
+    "db:push": "prisma db push",
+    "db:reset": "prisma migrate reset",
     "db:studio": "prisma studio",
-    "db:seed": "npx prisma db seed"
+    "db:seed": "tsx src/db/seed.ts"
   },
-  "keywords": [],
+  "keywords": [
+    "express",
+    "typescript",
+    "better-auth",
+    "prisma",
+    "postgresql",
+    "template",
+    "boilerplate"
+  ],
   "author": "",
-  "license": "ISC",
+  "license": "MIT",
   "packageManager": "pnpm@10.15.0",
   "dependencies": {
     "@prisma/client": "^6.16.3",
-    "bcrypt": "^6.0.0",
+    "better-auth": "^1.3.27",
     "cors": "^2.8.5",
     "dotenv": "^17.2.3",
     "express": "^5.1.0",
     "express-rate-limit": "^8.1.0",
     "helmet": "^8.1.0",
-    "jsonwebtoken": "^9.0.2",
     "morgan": "^1.10.1",
     "zod": "^4.1.11"
   },
   "devDependencies": {
-    "@types/bcrypt": "^6.0.0",
     "@types/cors": "^2.8.19",
     "@types/dotenv": "^8.2.3",
     "@types/express": "^5.0.3",
-    "@types/jsonwebtoken": "^9.0.10",
     "@types/morgan": "^1.9.10",
     "@types/node": "^24.6.0",
     "nodemon": "^3.1.10",
     "prisma": "^6.16.3",
+    "tsc-alias": "^1.8.16",
     "tsx": "^4.20.6",
     "typescript": "^5.9.2"
   }
